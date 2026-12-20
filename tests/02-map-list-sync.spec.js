@@ -23,7 +23,8 @@ test.describe('Recipe 02: Map-List Sync', () => {
     test('keyboard navigation should work on list', async ({ page }) => {
         await page.goto('/recipes/02-map-list-sync.html');
 
-        // Tab past nav link
+        // Tab past the skip link and navigation
+        await page.keyboard.press('Tab');
         await page.keyboard.press('Tab');
         // Tab into the list (first button)
         await page.keyboard.press('Tab');
@@ -43,22 +44,12 @@ test.describe('Recipe 02: Map-List Sync', () => {
         // Wait for markers
         await page.waitForSelector('.leaflet-marker-icon');
 
-        // Focus the map container first (tabindex=0)
-        await page.focus('#map');
-
-        // Press Tab to move to the first marker (Leaflet markers are in tab order)
-        await page.keyboard.press('Tab');
-
-        // Verify a marker is focused
-        // Note: Leaflet markers use tabindex=0
-        // We can check if active element is a marker
-        const isMarkerFocused = await page.evaluate(() => {
-            return document.activeElement.classList.contains('leaflet-marker-icon');
-        });
-        // This might be flaky depending on tab order of other elements, but let's try
-        // Just force focus on the first marker for testing logic
+        // Follow the actual Tab order: skip link, nav, four list buttons, map, marker.
         const markers = page.locator('.leaflet-marker-icon');
-        await markers.first().focus();
+        for (let index = 0; index < 8; index += 1) {
+            await page.keyboard.press('Tab');
+        }
+        await expect(markers.first()).toBeFocused();
 
         // Press Enter on the marker
         await page.keyboard.press('Enter');

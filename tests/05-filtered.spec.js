@@ -33,7 +33,8 @@ test.describe('Recipe 05: Filtered Map', () => {
     test('keyboard navigation for checkbox group', async ({ page }) => {
         await page.goto('/recipes/05-filtered.html');
 
-        // Tab to first checkbox (Library)
+        // Tab past the skip link and navigation to the first checkbox (Library)
+        await page.keyboard.press('Tab'); // Skip map
         await page.keyboard.press('Tab'); // Nav
         await page.keyboard.press('Tab'); // First checkbox
         const libCheckbox = page.locator('input[value="library"]');

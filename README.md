@@ -1,253 +1,104 @@
-# Accessible Municipal Map Demo
+# Accessible Mapping Recipes
 
-> ## ⚠️ EXPERIMENTAL — AI-Generated Content Requires Real-World Validation
+> ## Experimental work in progress
 >
-> **Most of this site was generated with AI assistance.** All patterns, code, and recommendations need to be validated with real users and in real-world deployments before relying on them.
->
-> **Impacts may vary** based on where and how these patterns are implemented. Results in your context may differ from what is described here.
->
-> **We need your feedback!** If you try any of these patterns — whether you get positive or negative results — please [open an issue](https://github.com/mgifford/a11y-maps/issues) with your findings. Include links and references so claims can be discussed and validated by the community.
+> Most of this project was generated with AI assistance. The patterns need
+> review and testing with real users before anyone relies on them. Please
+> [share feedback](https://github.com/mgifford/a11y-maps/issues), including
+> what you tested and what happened.
 
-## Purpose
+This repository contains small, standalone examples of ways to make municipal
+maps more accessible. The map is treated as a secondary visual aid. Text and
+structured content carry the information; the map adds visual context.
 
-This is a static demonstration of accessibility best practices for municipal GIS web applications. It shows how to make civic map data accessible to blind, low-vision, color-blind, and keyboard-only users by treating maps as a **secondary visual aid** rather than the primary interface. This is a proof of concept that definitely needs more testing and feedback. 
+These are teaching examples, not a complete municipal service. The current
+recipes do not implement real geolocation, property lookup, or excavation
+advice.
 
-## Audience
+## The recipes
 
-- Accessibility reviewers and auditors
-- Municipal GIS and IT staff
-- Blind, low-vision, color-blind, and keyboard-only users
-- Civic technologists evaluating best practices
+1. [Hello accessible map](recipes/01-hello-map.html) shows a semantic wrapper,
+   labelled markers, a skip link, and separate zoom controls.
+2. [Map and list synchronization](recipes/02-map-list-sync.html) shows how a
+   selected location can stay synchronized between a text list and a map.
+3. [Patterns and alternatives](recipes/03-patterns.html) shows patterned
+   polygons, an HTML legend, and a small sample address lookup.
+4. [Accessible directions](recipes/04-directions.html) keeps the route in the
+   initial HTML. When Leaflet is available, the same steps become interactive
+   controls for the map.
+5. [Filtered map](recipes/05-filtered.html) shows category filters with a live
+   result count.
 
-## Key Principles
+The [accessibility notes](accessibility.html) describe the approach, known
+limitations, and the gaps that remain. The
+[lessons learned](LESSONS-LEARNED.md) record what the Recipe 04 work taught us
+about failure modes and testing.
 
-1. **Text First, Map Second**: All essential information is available without viewing the map
-2. **Semantic Data**: Every feature includes explicit metadata, not just visual styling
-3. **Multi-Channel Encoding**: Uses color + pattern + width, never color alone
-4. **Full Keyboard Support**: All functionality accessible without a mouse
-5. **Clear Data Provenance**: Explicitly labels real vs. hypothetical data
+## Run it locally
 
-## What This Demo Shows
+There is no build step. Serve the repository from its root, then open
+`http://127.0.0.1:3000/`:
 
-### Page 1: "Where Should I Not Dig?"
-Primary civic task demonstration. Users can:
-- Select an address or parcel
-- Get a plain-language answer about excavation restrictions
-- View applicable utilities and restrictions in a structured list
-- See map highlights synchronized with selections (optional)
-
-### Page 2: "Utilities and Features Explorer"
-Layer and legend demonstration. Shows:
-- Layer toggles as standard form controls
-- HTML-based legends with full textual explanations
-- Color + pattern + width encoding for utilities
-- Feature list synchronized with map
-
-### Page 3: "How This Map Is Accessible"
-Documentation page explaining:
-- Accessibility approach and limitations
-- Keyboard interaction model
-- How semantics are exposed
-- Data disclaimer
-
-## Data Sources
-
-### Real Data (OpenStreetMap-derived)
-When available for the selected city:
-- Sidewalks
-- Roads
-- Trees
-- Parcels (or synthetic approximations)
-
-All real features marked with `data_status: "real_osm"`
-
-### Hypothetical Data (Illustrative Only)
-**⚠️ CLEARLY FICTIONAL** - for demonstration purposes only:
-- Gas lines
-- Water mains
-- Sewer laterals
-- Electrical conduits
-- Excavation restriction zones
-
-All hypothetical features marked with `data_status: "hypothetical"` and `confidence: "illustrative only"`
-
-## Technology Stack
-
-- **Frontend**: Vanilla HTML, CSS, JavaScript (ES6+)
-- **Mapping**: Leaflet.js with OpenStreetMap tiles
-- **Data Format**: GeoJSON
-- **Hosting**: GitHub Pages (static site, no backend)
-- **Dependencies**: Minimal and documented
-
-## Project Structure
-
-```
-a11y-maps/
-├── 📄 index.html                    # Landing page with project overview
-├── 📄 dig-safety.html               # Page 1: "Where should I not dig?"
-├── 📄 explorer.html                 # Page 2: "Utilities and features explorer"
-├── 📄 accessibility.html            # Page 3: "How this map is accessible"
-│
-├── 📁 css/
-│   ├── common.css                   # Shared accessible styles (WCAG AA)
-│   └── map.css                      # Map-specific styles
-│
-├── 📁 js/
-│   ├── config.js                    # City configs and feature definitions
-│   ├── location.js                  # Privacy-preserving geolocation
-│   ├── data-generator.js            # Generate hypothetical features
-│   ├── accessibility.js             # Keyboard and screen reader utilities
-│   ├── map-utils.js                 # Leaflet wrapper with accessibility
-│   ├── dig-safety.js                # Dig safety page logic
-│   └── explorer.js                  # Explorer page logic
-│
-├── 📄 README.md                     # This file
-├── 📄 ACCESSIBILITY.md              # Accessibility commitment & guidelines
-├── 📄 QUICKSTART.md                 # Getting started guide
-├── 📄 CONTRIBUTING.md               # Contribution guidelines
-├── 📄 RESOURCES.md                  # External links, tools & research references
-├── 📄 PROJECT-SUMMARY.md            # Complete implementation summary
-├── 📄 LICENSE                       # AGPL license
-└── 📄 .gitignore                    # Git ignore patterns
+```bash
+python3 -m http.server 3000
+# or: npx http-server . -p 3000
 ```
 
-## Location Selection
+The recipes load Leaflet and OpenStreetMap tiles from external services. The
+maps need network access. Recipe 04's directions remain available when Leaflet
+does not load.
 
-The demo uses browser geolocation (with consent) to:
-1. Determine the nearest major city (population > 100,000)
-2. Select appropriate data and bounding box
-3. **Never stores or transmits precise user location**
+## Run the tests
 
-Fallback cities if geolocation denied:
-- Minneapolis, MN
-- Portland, OR
-- Toronto, ON
-- Amsterdam, NL
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
 
-## Accessibility Features
+The Playwright config starts a local static server. The 24 tests cover the five
+recipes and include axe accessibility scans, keyboard flows, and both Recipe 04
+failure-mode checks. See [TESTING.md](TESTING.md) for details. Automated checks
+do not replace manual testing with assistive technology and browser settings.
 
-**For complete accessibility documentation, see [ACCESSIBILITY.md](ACCESSIBILITY.md)**
+## Repository layout
 
-### Keyboard Navigation
-- Logical tab order throughout
-- No keyboard traps
-- Visible focus indicators
-- ESC closes dialogs
-- ENTER/SPACE activates controls
+```
+.
+├── index.html              Recipe index
+├── accessibility.html      Accessibility approach and known gaps
+├── recipes/                Five standalone recipe pages
+├── tests/                  Playwright tests for the recipes
+├── css/                    Styles used by the accessibility notes page
+├── js/                     Shared prototype helpers
+├── playwright.config.js    Browser test configuration
+├── package.json            Test scripts and dependencies
+├── ACCESSIBILITY.md        Accessibility commitment and guidelines
+├── TESTING.md              Test guide
+├── LESSONS-LEARNED.md      What the Recipe 04 fix taught us
+├── CONTRIBUTING.md         Contribution guide
+├── ATTRIBUTION.md          Third-party attribution
+└── LICENSE                 GNU AGPL v3.0
+```
 
-### Screen Reader Support
-- ARIA live regions announce selections
-- Semantic HTML structure
-- Alternative text for all visual elements
-- Details panels update when features selected
+The recipes use inline CSS and JavaScript so each page can be read on its own.
+The files in `js/` are shared prototype helpers; several predate the recipes
+and are not currently loaded by them.
 
-### Visual Accessibility
-- Does not rely on color alone
-- Sufficient contrast for all elements
-- Distinguishable patterns at multiple zoom levels
-- Text alternatives for all information
+## Contribute
 
-See [ACCESSIBILITY.md](ACCESSIBILITY.md) for our WCAG 2.2 AA commitment, testing procedures, and contributor guidelines.
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [ACCESSIBILITY.md](ACCESSIBILITY.md),
+and [TESTING.md](TESTING.md) before changing a recipe. Keep changes focused.
+Add a test that fails before the fix, and report which checks you ran and which
+you did not.
 
-## Non-Goals
+## Data and safety
 
-This demo does **NOT** include:
-- Real-time data or live updates
-- Complex routing algorithms
-- AI-generated interpretations
-- Hover-only interactions
-- Legal or safety authority
-- User authentication or tracking
-
-## Usage
-
-### Local Development
-1. Clone this repository
-2. Open any HTML file in a modern browser
-3. Grant location permission (optional) or use default city
-
-### GitHub Pages Deployment
-1. Enable GitHub Pages in repository settings
-2. Set source to main branch, root directory
-3. Access via `https://[username].github.io/a11y-maps/`
-
-## Evaluation Criteria
-
-This demo succeeds if:
-- ✓ A blind user can determine excavation restrictions
-- ✓ A color-blind user can distinguish utilities
-- ✓ A keyboard-only user can operate all functions
-- ✓ An accessibility reviewer can see clear intent and structure
-- ✓ Municipal staff understand how to replicate the pattern
-
-## Credits
-
-- Basemap data: © OpenStreetMap contributors
-- Map library: Leaflet.js
-- Hypothetical data: Generated for demonstration purposes only
-
-## Getting Started
-
-### Quick Start (No Installation Required)
-
-1. **Clone or download this repository**
-   ```bash
-   git clone https://github.com/yourusername/a11y-maps.git
-   cd a11y-maps
-   ```
-
-2. **Open any HTML file in a modern web browser**
-   ```bash
-   open index.html
-   # or simply double-click index.html
-   ```
-
-3. **Grant location permission** (optional) or use the default city
-
-That's it! No build process, no server, no dependencies to install.
-
-### For Developers
-
-See [QUICKSTART.md](QUICKSTART.md) for:
-- Detailed architecture overview
-- How to add new feature types
-- How to customize for your city
-- How to use real OSM data
-- Deployment instructions
-
-### For Contributors
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for:
-- Accessibility testing checklist
-- Code style guidelines
-- Pull request process
-
-See [ACCESSIBILITY.md](ACCESSIBILITY.md) for:
-- WCAG 2.2 AA compliance requirements
-- Automated testing procedures
-- Keyboard and screen reader support guidelines
-- AI coding assistant instructions
-
-See [RESOURCES.md](RESOURCES.md) for:
-- External guidelines and articles
-- Open source accessible map projects
-- Research and academic references
-
-See [REFERENCES.md](REFERENCES.md) for:
-- Academic papers on equivalent-purpose evaluation for digital maps
-- Indoor wayfinding and navigation projects
-- Government and civic map components
-- Accessible map pattern implementations
-
-## AI Acknowledgement
-AI has been used in the creation of this content/code. 
+**All utility and restriction examples are illustrative only. Do not use this
+repository for excavation planning, construction, or safety decisions.** Contact
+your local utility locator service before digging.
 
 ## License
 
-AGPL License - See LICENSE file for details
-
-## Disclaimer
-
-**All utility and restriction data is illustrative only and must not be used for actual excavation planning, construction, or safety decisions.**
-
-Always contact local authorities (811 in North America) before digging.
+This project is licensed under the GNU Affero General Public License v3.0 only.
+See [LICENSE](LICENSE).

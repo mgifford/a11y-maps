@@ -10,6 +10,11 @@ We believe that civic technology must be accessible to all residents, including 
 
 **WCAG 2.2 Level AA** across all pages and interactive features.
 
+This document sets the project's target and design requirements. It is not a
+claim that every recipe currently meets them. The current recipes are partial
+teaching examples; the [accessibility notes](accessibility.html) and
+[testing guide](TESTING.md) list known gaps and what has been checked.
+
 ## 2. Core Accessibility Principles
 
 Our accessibility approach is built on seven non-negotiable principles (defined in [AGENTS.md](AGENTS.md)):
@@ -22,29 +27,29 @@ Our accessibility approach is built on seven non-negotiable principles (defined 
 6. **Test-driven development** - All features have automated tests before implementation
 7. **License compliance and transparency** - All dependencies are AGPL-3.0 compatible
 
-## 3. What Works (Supported User Tasks)
+## 3. Target User Tasks
 
-This demo is designed to support the following tasks **without requiring a mouse or visual interpretation**:
+The project aims to support the following tasks **without requiring a mouse or
+visual interpretation**:
 
-✅ Select a city automatically based on browser geolocation (with fallback)  
-✅ Search or select a sample address or parcel  
-✅ Answer: "Does my property have places where I should not dig?"  
-✅ Identify which utilities, trees, or sidewalks affect a property  
-✅ Understand *why* a restriction exists  
-✅ Toggle layers and understand their meaning  
-✅ Navigate the entire interface using keyboard only  
+- Select a city automatically based on browser geolocation (with fallback).
+- Search or select a sample address or parcel.
+- Answer: "Does my property have places where I should not dig?"
+- Identify which utilities, trees, or sidewalks affect a property.
+- Understand *why* a restriction exists.
+- Toggle layers and understand their meaning.
+- Navigate the entire interface using keyboard only.
 
-### Testing Status
+The current recipes do not yet implement all of these tasks. Recipe 04 keeps
+its directions when JavaScript is disabled or Leaflet fails. Other recipes
+still create some text alternatives in JavaScript.
 
-| Accessibility Feature | Status | Test Coverage |
-| :--- | :--- | :--- |
-| **Keyboard Navigation** | ✅ Fully supported | Automated (Playwright) |
-| **Screen Reader Support** | Supported | Manual verification + ARIA tests |
-| **Focus Management** | ✅ Implemented | Automated |
-| **Color Independence** | ✅ Multi-channel encoding | Visual regression tests |
-| **Semantic HTML** | ✅ Required | Code review |
-| **ARIA Live Regions** | ✅ Implemented | Automated |
-| **Text Alternatives** | ✅ Required | Manual + automated |
+### Testing status
+
+The browser tests use Playwright with real keyboard events. Five recipe specs
+also run axe scans. These checks do not establish screen reader support or
+WCAG 2.2 AA conformance. See [TESTING.md](TESTING.md) for the current scope and
+manual checks.
 
 ## 4. Keyboard Interaction Model
 
@@ -151,18 +156,22 @@ We use **Playwright** with **@axe-core/playwright** for automated accessibility 
 
 ```bash
 # Run all tests (includes accessibility checks)
-npx playwright test
+npm test
 ```
 
 ### Test Categories
 1. **Keyboard Navigation Tests** - Verify tab order, focus management, keyboard shortcuts
 2. **ARIA Tests** - Validate live regions, roles, and attributes
 3. **Semantic HTML Tests** - Ensure proper structure
-4. **Axe-core Scans** - Automated WCAG checks on all pages
+4. **Axe-core Scans** - Automated checks on the recipe pages
 
 See [TESTING.md](TESTING.md) for complete testing documentation.
 
-### Test Coverage Requirements
+### Test Coverage Goals
+
+The project does not yet measure coverage or verify screen reader output. These
+remain goals, not current guarantees:
+
 - **Minimum 80% code coverage** for core features
 - **100% coverage** for accessibility utilities
 - **All keyboard shortcuts** must have tests
@@ -205,17 +214,21 @@ See [AGENTS.md](AGENTS.md) for comprehensive AI agent guidelines.
 ## 10. Known Limitations & Roadmap
 
 ### Current Limitations
-- ⚠️ **Hypothetical data** - Utility and restriction data is illustrative only (clearly marked)
-- ⚠️ **Limited city coverage** - Only major cities with population > 100,000
-- ⚠️ **Static data** - No real-time updates
-- ⚠️ **Manual screen reader testing** - Not yet automated in CI
+- **Illustrative data** - Utility, restriction, facility, and route data is not real.
+- **Partial progressive enhancement** - Only Recipe 04 keeps its full text
+  content when JavaScript is disabled or Leaflet fails. Other recipes still
+  create some text alternatives in JavaScript.
+- **External dependencies** - Leaflet and map tiles load from external services;
+  the maps do not work offline.
+- **Limited verification** - Automated tests run in Chromium only. Manual
+  screen reader, zoom, and forced-colors checks are incomplete.
 
 ### Planned Improvements
 - [ ] Automated screen reader testing in CI
-- [ ] Additional city data
-- [ ] Enhanced pattern library for utilities
-- [ ] Improved mobile touch support
-- [ ] More comprehensive ARIA documentation
+- [ ] Keep text alternatives in initial HTML in the other recipes
+- [ ] Host or bundle Leaflet and test without external requests
+- [ ] Manual testing at 200% zoom and in forced-colors mode
+- [ ] Test beyond Chromium
 
 ## 11. Reporting Accessibility Issues
 
@@ -269,6 +282,9 @@ See the complete checklist in [CONTRIBUTING.md](CONTRIBUTING.md#accessibility-te
 
 ### Accessibility Utilities
 
+These are prototype helpers. The current recipe pages use their own inline
+scripts and do not load these files, so the browser tests do not exercise them.
+
 Our custom accessibility utilities are in [js/accessibility.js](js/accessibility.js):
 
 - `announceToScreenReader(message, priority)` - ARIA live region announcements
@@ -277,6 +293,8 @@ Our custom accessibility utilities are in [js/accessibility.js](js/accessibility
 - Focus management helpers
 
 ### Map Accessibility
+
+The map wrapper is also a prototype and is not loaded by the current recipes.
 
 Our accessible map wrapper is in [js/map-utils.js](js/map-utils.js):
 
@@ -360,4 +378,4 @@ If these criteria are not met, the demo has failed regardless of visual quality.
 - **Review the code:** [js/accessibility.js](js/accessibility.js)
 - **Check the tests:** [tests/keyboard-verification.spec.js](tests/keyboard-verification.spec.js)
 
-**Last updated:** 2026-03-03
+**Last updated:** 2026-12-20

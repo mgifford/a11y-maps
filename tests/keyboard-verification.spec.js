@@ -6,10 +6,14 @@ test.describe('Keyboard Navigation Verification', () => {
     test('Recipe 01: Map Container Focus & Panning', async ({ page }) => {
         await page.goto('/recipes/01-hello-map.html');
 
-        // 1. Initial State: Body is focused (or nothing)
-        // Press Tab to enter the page content
-        await page.keyboard.press('Tab'); // Nav Link
-        await page.keyboard.press('Tab'); // Map Container
+        // 1. Tab through the skip link, navigation, and zoom controls
+        await page.keyboard.press('Tab'); // Skip map
+        await expect(page.locator('.skip-link')).toBeFocused();
+        await page.keyboard.press('Tab'); // Nav link
+        await page.keyboard.press('Tab'); // Zoom in
+        await page.keyboard.press('Tab'); // Zoom out
+        await page.keyboard.press('Tab'); // Reset view
+        await page.keyboard.press('Tab'); // Map container
 
         // 2. Expect focus to land on the Map Container (tabindex="0")
         // Note: If there were other focusable elements before implementation, this would fail.
@@ -34,7 +38,8 @@ test.describe('Keyboard Navigation Verification', () => {
         await page.goto('/recipes/02-map-list-sync.html');
 
         // 1. Tab into the List
-        await page.keyboard.press('Tab'); // Nav Link
+        await page.keyboard.press('Tab'); // Skip map
+        await page.keyboard.press('Tab'); // Nav link
         await page.keyboard.press('Tab'); // First Button
         const firstListBtn = page.locator('.location-btn').first();
         await expect(firstListBtn).toBeFocused();
@@ -69,7 +74,8 @@ test.describe('Keyboard Navigation Verification', () => {
         await page.goto('/recipes/03-patterns.html');
 
         // 1. Tab to Search Input
-        await page.keyboard.press('Tab'); // Nav Link
+        await page.keyboard.press('Tab'); // Skip map
+        await page.keyboard.press('Tab'); // Nav link
         await page.keyboard.press('Tab'); // Input
         await expect(page.locator('#address-input')).toBeFocused();
 

@@ -34,9 +34,32 @@ Please keep this file up-to-date when adding or changing dependencies or data so
   - Use: Example official extract (GPKG/SHP) — verify dataset date and license when used
   - License: ODbL (OSM-derived); check dataset metadata for provenance and date
 
-Project license note
---------------------
-- This repository currently contains a `LICENSE` file. Ensure the repository license is consistent with project policy (see `AGENTS.md`). If you adopt AGPL-3.0 per AGENTS.md, update this attribution and `LICENSE` accordingly.
+## Development and testing dependencies
+
+- Playwright and `@playwright/test`
+  - URL: https://playwright.dev/
+  - License: Apache-2.0
+  - Use: Browser tests and local test runner
+
+- `@axe-core/playwright` (and axe-core)
+  - URL: https://github.com/dequelabs/axe-core-npm
+  - License: MPL-2.0
+  - Use: Automated accessibility scans
+
+- `http-server`
+  - URL: https://github.com/http-party/http-server
+  - License: MIT
+  - Use: Local static file server for Playwright
+
+- Vitest
+  - URL: https://vitest.dev/
+  - License: MIT
+  - Use: Declared unit-test dependency (currently unused)
+
+Project license
+---------------
+- This repository is licensed under AGPL-3.0-only. See `LICENSE`.
+- Keep all code and dependencies compatible with that license and add attribution when dependencies change.
 
 How to update this file
 -----------------------
