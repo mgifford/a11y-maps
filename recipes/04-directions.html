@@ -21,13 +21,16 @@
 
         .layout {
             display: grid;
-            grid-template-columns: 1fr 1fr;
             gap: 2rem;
             margin-top: 1rem;
         }
 
+        .layout.has-map {
+            grid-template-columns: 1fr 1fr;
+        }
+
         @media (max-width: 600px) {
-            .layout {
+            .layout.has-map {
                 grid-template-columns: 1fr;
             }
         }
@@ -51,17 +54,22 @@
             border-bottom: 1px solid #eee;
         }
 
-        .step-btn {
+        .step-btn,
+        .step-content {
             width: 100%;
             text-align: left;
             background: none;
             border: none;
             padding: 1rem;
             font: inherit;
-            cursor: pointer;
             display: flex;
             gap: 1rem;
             align-items: flex-start;
+            box-sizing: border-box;
+        }
+
+        .step-btn {
+            cursor: pointer;
         }
 
         .step-btn:hover {
@@ -131,7 +139,7 @@
 
 <body>
 
-    <a href="#after-map" class="skip-link">Skip map</a>
+    <a id="skip-map" href="#after-map" class="skip-link" hidden>Skip map</a>
 
     <main>
         <nav>
@@ -144,17 +152,43 @@
             We must provide a <strong>text-based alternative</strong> for every route.
         </p>
 
-        <div class="layout">
+        <div id="directions-layout" class="layout">
             <!-- Text Directions (Primary for Screen Readers) -->
             <section aria-labelledby="directions-heading">
                 <h2 id="directions-heading" class="visually-hidden">Walking Directions</h2>
-                <ul id="directions-list" class="directions-list">
-                    <!-- JS Populated -->
-                </ul>
+                <ol id="directions-list" class="directions-list">
+                    <li class="direction-step" data-step-id="1">
+                        <div class="step-content">
+                            <span class="step-number">1</span>
+                            <div>
+                                <div>Start at Southbank Centre (Upper Ground). Head towards the bridge ramp.</div>
+                                <small style="color: #666;">120m</small>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="direction-step" data-step-id="2">
+                        <div class="step-content">
+                            <span class="step-number">2</span>
+                            <div>
+                                <div>Cross Waterloo Bridge (Pedestrian Walkway).</div>
+                                <small style="color: #666;">350m</small>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="direction-step" data-step-id="3">
+                        <div class="step-content">
+                            <span class="step-number">3</span>
+                            <div>
+                                <div>Cross the Strand intersection to enter Somerset House.</div>
+                                <small style="color: #666;">100m</small>
+                            </div>
+                        </div>
+                    </li>
+                </ol>
             </section>
 
             <!-- Visual Map -->
-            <section aria-labelledby="map-heading">
+            <section id="map-section" aria-labelledby="map-heading" hidden>
                 <h2 id="map-heading" class="visually-hidden">Map Route</h2>
                 <figure>
                     <div id="map" class="map-container" role="application"
@@ -193,91 +227,89 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
     <script>
-        // 1. Data: The Route (Strictly follows sidewalks/bridge)
+        // Route geometry for the directions already present in the HTML.
         const routeData = [
             {
                 id: 1,
-                instruction: "Start at Southbank Centre (Upper Ground). Head towards the bridge ramp.",
-                distance: "120m",
                 segment: [[51.5075, -0.1155], [51.5081, -0.1165]]
             },
             {
                 id: 2,
-                instruction: "Cross Waterloo Bridge (Pedestrian Walkway).",
-                distance: "350m",
                 segment: [[51.5081, -0.1165], [51.5095, -0.1175], [51.5108, -0.1185]]
             },
             {
                 id: 3,
-                instruction: "Cross the Strand intersection to enter Somerset House.",
-                distance: "100m",
                 segment: [[51.5108, -0.1185], [51.5112, -0.1190], [51.5110, -0.1171]]
             }
         ];
 
-        // 2. Initialize Map
-        const map = L.map('map').setView([51.509, -0.117], 15);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap'
-        }).addTo(map);
-
-        // 3. Draw Full Route (Visual Context)
-        const fullPath = [
-            [51.5075, -0.1155],
-            [51.5081, -0.1165],
-            [51.5095, -0.1175],
-            [51.5108, -0.1185],
-            [51.5112, -0.1190],
-            [51.5110, -0.1171]
-        ];
-        // Background line (inactive)
-        L.polyline(fullPath, { color: '#999', weight: 4, dashArray: '5, 10' }).addTo(map);
-
-        // We will keep track of active highlight layers
+        const mapSection = document.getElementById('map-section');
+        const skipMapLink = document.getElementById('skip-map');
+        const directionsLayout = document.getElementById('directions-layout');
+        let map = null;
         let activeLayer = null;
 
-        // 4. Render Layout
-        const listEl = document.getElementById('directions-list');
+        function enhanceDirectionSteps() {
+            document.querySelectorAll('.direction-step').forEach(stepElement => {
+                const content = stepElement.querySelector('.step-content');
+                const stepId = Number(stepElement.dataset.stepId);
+                const step = routeData.find(item => item.id === stepId);
+                if (!content || !step) return;
 
-        routeData.forEach((step, index) => {
-            const li = document.createElement('li');
-            li.className = 'direction-step';
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'step-btn';
+                button.append(...content.childNodes);
+                button.addEventListener('click', () => activateStep(step, button));
+                content.replaceWith(button);
+            });
+        }
 
-            const btn = document.createElement('button');
-            btn.className = 'step-btn';
-            btn.innerHTML = `
-                <span class="step-number">${index + 1}</span>
-                <div>
-                    <div>${step.instruction}</div>
-                    <small style="color: #666;">${step.distance}</small>
-                </div>
-            `;
-
-            // Interaction
-            btn.addEventListener('click', () => activateStep(step, btn));
-
-            li.appendChild(btn);
-            listEl.appendChild(li);
-        });
-
-        // 5. Activation Logic
         function activateStep(step, btnElement) {
-            // Update List UI
             document.querySelectorAll('.step-btn').forEach(b => b.removeAttribute('aria-current'));
             btnElement.setAttribute('aria-current', 'true');
 
-            // Update Map UI
             if (activeLayer) {
                 map.removeLayer(activeLayer);
             }
 
-            // Draw the active segment active/bold
             activeLayer = L.polyline(step.segment, { color: '#005fcc', weight: 6 }).addTo(map);
-
-            // Zoom to fit segment with padding
             map.fitBounds(activeLayer.getBounds(), { padding: [50, 50], maxZoom: 17 });
         }
+
+        function initializeMap() {
+            if (typeof L === 'undefined') return;
+
+            mapSection.hidden = false;
+            skipMapLink.hidden = false;
+            directionsLayout.classList.add('has-map');
+
+            try {
+                map = L.map('map').setView([51.509, -0.117], 15);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+
+                const fullPath = routeData.flatMap((step, index) => (
+                    index === 0 ? step.segment : step.segment.slice(1)
+                ));
+                L.polyline(fullPath, { color: '#999', weight: 4, dashArray: '5, 10' }).addTo(map);
+
+                enhanceDirectionSteps();
+            } catch (error) {
+                mapSection.hidden = true;
+                skipMapLink.hidden = true;
+                directionsLayout.classList.remove('has-map');
+                if (map) {
+                    map.remove();
+                    map = null;
+                }
+                console.error('Map enhancement unavailable.', error);
+            }
+        }
+
+        initializeMap();
     </script>
 </body>
 
